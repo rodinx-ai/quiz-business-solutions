@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подбор решения для вашего бизнеса | ПриоТрейд</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =====================================================
+           ИНСТРУКЦИЯ: ЦВЕТОВАЯ СХЕМА
+           Измените цвета под ваш бренд здесь:
+        ===================================================== */
+        :root {
+            --primary: #FF6B35;        /* Основной цвет (кнопки, акценты) */
+            --primary-hover: #E55A2B;  /* Цвет при наведении на кнопки */
+            --success: #2ECC71;        /* Цвет успеха (финальный экран) */
+            --text-primary: #2C3E50;   /* Основной текст */
+            --text-secondary: #7F8C8D; /* Вторичный текст */
+            --bg-white: #FFFFFF;       /* Белый фон */
+            --bg-light: #ECF0F1;       /* Светлый фон */
+            --border: #BDC3C7;         /* Цвет границ */
+
+            /* Fibonacci отступы (RodinX.ai Design System) */
+            --space-xs: 8px;
+            --space-s: 13px;
+            --space-m: 21px;
+            --space-l: 34px;
+            --space-xl: 55px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-l);
+        }
+
+        /* =====================================================
+           ИНСТРУКЦИЯ: ОСНОВНОЙ КОНТЕЙНЕР
+           Максимальная ширина квиза — 800px.
+           Измените max-width для более широкого/узкого окна.
+        ===================================================== */
+        .quiz-container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--bg-white);
+            border-radius: 21px;
+            box-shadow: 0px 8px 34px rgba(0,0,0,0.2);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Прогресс-бар */
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-light);
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Контент квиза */
+        .quiz-content {
+            padding: var(--space-xl);
+        }
+
+        /* =====================================================
+           ИНСТРУКЦИЯ: ЭКРАНЫ (STEPS)
+           Каждый шаг квиза — это .step блок.
+           По умолчанию все шаги скрыты (display: none).
+           Активный шаг получает класс .active (display: block).
+        ===================================================== */
+        .step {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Заголовки и текст */
+        h1 {
+            font-size: clamp(24px, 5vw, 32px);
+            margin-bottom: var(--space-m);
+            color: var(--text-primary);
+        }
+
+        h2 {
+            font-size: clamp(20px, 4vw, 26px);
+            margin-bottom: var(--space-m);
+            color: var(--text-primary);
+        }
+
+        .step-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-l);
+        }
+
+        /* =====================================================
+           ИНСТРУКЦИЯ: ВАРИАНТЫ ОТВЕТОВ (OPTIONS)
+           Каждый вариант — это .option блок.
+           При клике добавляется класс .selected.
+           Можно изменить стиль выбранного варианта здесь.
+        ===================================================== */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-m);
+            margin-bottom: var(--space-l);
+        }
+
+        .option {
+            padding: var(--space-l);
+            background: var(--bg-light);
+            border: 3px solid transparent;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-m);
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0px 4px 21px rgba(0,0,0,0.1);
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: #FFF5F2;
+        }
+
+        .option-icon {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .option-content {
+            flex: 1;
+        }
+
+        .option-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .option-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* =====================================================
+           ИНСТРУКЦИЯ: КНОПКИ НАВИГАЦИИ
+           .btn-next — кнопка "Далее" (видна после выбора варианта)
+           .btn-back — кнопка "Назад" (возврат к предыдущему шагу)
+        ===================================================== */
+        .quiz-navigation {
+            display: flex;
+            gap: var(--space-m);
+            justify-content: space-between;
+            margin-top: var(--space-l);
+        }
+
+        .btn {
+            padding: var(--space-m) var(--space-l);
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-next {
+            background: var(--primary);
+            color: white;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .btn-next.enabled {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .btn-next.enabled:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0px 4px 13px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-back {
+            background: var(--bg-light);
+            color: var(--text-primary);
+        }
+
+        .btn-back:hover {
+            background: var(--border);
+        }
+
+        /* =====================================================
+           ИНСТРУКЦИЯ: ЭКРАН РЕЗУЛЬТАТА
+           Финальный экран с рекомендацией и формой заявки.
+        ===================================================== */
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: var(--space-xl);
+            border-radius: 13px;
+            margin-bottom: var(--space-l);
+            text-align: center;
+        }
+
+        .result-card h2 {
+            color: white;
+            margin-bottom: var(--space-m);
+        }
+
+        .result-package {
+            font-size: 28px;
+            font-weight: 700;
+            margin: var(--space-m) 0;
+        }
+
+        .result-price {
+            font-size: 42px;
+            font-weight: 700;
+            margin: var(--space-m) 0;
+        }
+
+        .result-description {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: var(--space-m);
+        }
+
+        .result-includes {
+            text-align: left;
+            margin-top: var(--space-l);
+        }
+
+        .result-includes ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .result-includes li {
+            padding: var(--space-xs) 0;
+            padding-left: var(--space-l);
+            position: relative;
+        }
+
+        .result-includes li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        /* =====================================================
+           ИНСТРУКЦИЯ: ФОРМА ЗАЯВКИ
+           Клиент вводит имя и контакт.
+           После отправки данные можно передать в CRM/Telegram/Email.
+        ===================================================== */
+        .lead-form {
+            background: var(--bg-light);
+            padding: var(--space-l);
+            border-radius: 13px;
+        }
+
+        .lead-form h3 {
+            margin-bottom: var(--space-m);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-m);
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--space-s) var(--space-m);
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: var(--space-m);
+            background: var(--success);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            background: #27AE60;
+            transform: translateY(-2px);
+            box-shadow: 0px 4px 13px rgba(46, 204, 113, 0.4);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .quiz-content {
+                padding: var(--space-l);
+            }
+
+            .option {
+                padding: var(--space-m);
+            }
+
+            .option-icon {
+                font-size: 24px;
+            }
+
+            .result-price {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <!-- Прогресс-бар -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="quiz-content">
+
+            <!-- =====================================================
+                 ИНСТРУКЦИЯ: ШАГ 0 - ПРИВЕТСТВЕННЫЙ ЭКРАН
+                 Первый экран, который видит клиент.
+                 Можно изменить текст приветствия здесь.
+            ===================================================== -->
+            <div class="step active" id="step0">
+                <h1>🎯 Подберём решение для вашего бизнеса</h1>
+                <p class="step-subtitle">
+                    Ответьте на 5 вопросов — мы порекомендуем оптимальный пакет услуг и рассчитаем стоимость.
+                    Это займёт всего 2 минуты.
+                </p>
+                <button class="btn btn-next enabled" onclick="nextStep(0)">Начать →</button>
+            </div>
+
+            <!-- =====================================================
+                 ИНСТРУКЦИЯ: ШАГ 1 - ЧТО ВЫ ПЛАНИРУЕТЕ?
+                 Определяем основную потребность клиента.
+
+                 Как добавить новый вариант:
+                 1. Скопируйте блок .option
+                 2. Измените data-value (уникальное значение)
+                 3. Измените иконку, заголовок, описание
+            ===================================================== -->
+            <div class="step" id="step1">
+                <h2>Что вы планируете?</h2>
+                <p class="step-subtitle">Выберите основную задачу</p>
+
+                <div class="options">
+                    <div class="option" data-value="new_business" onclick="selectOption(this, 1)">
+                        <div class="option-icon">🚀</div>
+                        <div class="option-content">
+                            <div class="option-title">Открыть новый бизнес</div>
+                            <div class="option-description">Нужен фирменный стиль, вывеска, полиграфия с нуля</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="rebrand" onclick="selectOption(this, 1)">
+                        <div class="option-icon">🔄</div>
+                        <div class="option-content">
+                            <div class="option-title">Обновить существующий бренд</div>
+                            <div class="option-description">Ребрендинг, редизайн логотипа, обновление визуала</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="advertising" onclick="selectOption(this, 1)">
+                        <div class="option-icon">📢</div>
+                        <div class="option-content">
+                            <div class="option-title">Запустить рекламу</div>
+                            <div class="option-description">Вывески, баннеры, наружная реклама</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="packaging" onclick="selectOption(this, 1)">
+                        <div class="option-icon">📦</div>
+                        <div class="option-content">
+                            <div class="option-title">Заказать упаковку</div>
+                            <div class="option-description">Коробки, этикетки, стикеры для товаров</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="printing" onclick="selectOption(this, 1)">
+                        <div class="option-icon">🖨️</div>
+                        <div class="option-content">
+                            <div class="option-title">Напечатать полиграфию</div>
+                            <div class="option-description">Визитки, листовки, каталоги, буклеты</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-navigation">
+                    <button class="btn btn-back" onclick="prevStep(1)">← Назад</button>
+                    <button class="btn btn-next" id="nextBtn1" onclick="nextStep(1)">Далее →</button>
+                </div>
+            </div>
+
+            <!-- =====================================================
+                 ИНСТРУКЦИЯ: ШАГ 2 - КАКОЙ БЮДЖЕТ?
+                 Сегментация клиентов по бюджету.
+                 Можно изменить диапазоны цен здесь.
+            ===================================================== -->
+            <div class="step" id="step2">
+                <h2>Какой бюджет вы планируете?</h2>
+                <p class="step-subtitle">Укажите примерный бюджет на проект</p>
+
+                <div class="options">
+                    <div class="option" data-value="budget_low" onclick="selectOption(this, 2)">
+                        <div class="option-icon">💰</div>
+                        <div class="option-content">
+                            <div class="option-title">До 50 000 ₽</div>
+                            <div class="option-description">Базовые решения для старта</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="budget_medium" onclick="selectOption(this, 2)">
+                        <div class="option-icon">💰💰</div>
+                        <div class="option-content">
+                            <div class="option-title">50 000 - 150 000 ₽</div>
+                            <div class="option-description">Стандартные пакеты с полным набором</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="budget_high" onclick="selectOption(this, 2)">
+                        <div class="option-icon">💰💰💰</div>
+                        <div class="option-content">
+                            <div class="option-title">150 000 - 350 000 ₽</div>
+                            <div class="option-description">Премиум решения под ключ</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="budget_premium" onclick="selectOption(this, 2)">
+                        <div class="option-icon">💎</div>
+                        <div class="option-content">
+                            <div class="option-title">Более 350 000 ₽</div>
+                            <div class="option-description">Комплексные проекты с масштабированием</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-navigation">
+                    <button class="btn btn-back" onclick="prevStep(2)">← Назад</button>
+                    <button class="btn btn-next" id="nextBtn2" onclick="nextStep(2)">Далее →</button>
+                </div>
+            </div>
+
+            <!-- =====================================================
+                 ИНСТРУКЦИЯ: ШАГ 3 - СРОКИ?
+                 Определяем срочность проекта.
+            ===================================================== -->
+            <div class="step" id="step3">
+                <h2>Когда нужно выполнить проект?</h2>
+                <p class="step-subtitle">Укажите желаемые сроки</p>
+
+                <div class="options">
+                    <div class="option" data-value="urgent" onclick="selectOption(this, 3)">
+                        <div class="option-icon">⚡</div>
+                        <div class="option-content">
+                            <div class="option-title">Срочно (1-2 недели)</div>
+                            <div class="option-description">Нужно как можно быстрее</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="standard" onclick="selectOption(this, 3)">
+                        <div class="option-icon">📅</div>
+                        <div class="option-content">
+                            <div class="option-title">В течение месяца</div>
+                            <div class="option-description">Стандартные сроки</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="flexible" onclick="selectOption(this, 3)">
+                        <div class="option-icon">🕐</div>
+                        <div class="option-content">
+                            <div class="option-title">Не горит</div>
+                            <div class="option-description">Готовы подождать ради качества</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-navigation">
+                    <button class="btn btn-back" onclick="prevStep(3)">← Назад</button>
+                    <button class="btn btn-next" id="nextBtn3" onclick="nextStep(3)">Далее →</button>
+                </div>
+            </div>
+
+            <!-- =====================================================
+                 ИНСТРУКЦИЯ: ШАГ 4 - ЧТО УЖЕ ЕСТЬ?
+                 Определяем, что у клиента уже готово.
+            ===================================================== -->
+            <div class="step" id="step4">
+                <h2>Что у вас уже есть?</h2>
+                <p class="step-subtitle">Укажите готовые материалы</p>
+
+                <div class="options">
+                    <div class="option" data-value="nothing" onclick="selectOption(this, 4)">
+                        <div class="option-icon">⭕</div>
+                        <div class="option-content">
+                            <div class="option-title">Ничего</div>
+                            <div class="option-description">Начинаем с нуля</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="logo" onclick="selectOption(this, 4)">
+                        <div class="option-icon">🎨</div>
+                        <div class="option-content">
+                            <div class="option-title">Есть логотип</div>
+                            <div class="option-description">Но нужен фирменный стиль</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="full_style" onclick="selectOption(this, 4)">
+                        <div class="option-icon">✅</div>
+                        <div class="option-content">
+                            <div class="option-title">Полный фирменный стиль</div>
+                            <div class="option-description">Нужны только носители (вывеска, упаковка, etc.)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-navigation">
+                    <button class="btn btn-back" onclick="prevStep(4)">← Назад</button>
+                    <button class="btn btn-next" id="nextBtn4" onclick="nextStep(4)">Далее →</button>
+                </div>
+            </div>
+
+            <!-- =====================================================
+                 ИНСТРУКЦИЯ: ШАГ 5 - СФЕРА БИЗНЕСА
+                 Уточняем отрасль клиента (опционально, но помогает персонализировать).
+            ===================================================== -->
+            <div class="step" id="step5">
+                <h2>Сфера вашего бизнеса?</h2>
+                <p class="step-subtitle">Это поможет подобрать оптимальное решение</p>
+
+                <div class="options">
+                    <div class="option" data-value="horeca" onclick="selectOption(this, 5)">
+                        <div class="option-icon">🍕</div>
+                        <div class="option-content">
+                            <div class="option-title">HoReCa (кафе, рестораны, доставка)</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="retail" onclick="selectOption(this, 5)">
+                        <div class="option-icon">🛍️</div>
+                        <div class="option-content">
+                            <div class="option-title">Розничная торговля</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="services" onclick="selectOption(this, 5)">
+                        <div class="option-icon">💼</div>
+                        <div class="option-content">
+                            <div class="option-title">Услуги (салоны, клиники, сервисы)</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="production" onclick="selectOption(this, 5)">
+                        <div class="option-icon">🏭</div>
+                        <div class="option-content">
+                            <div class="option-title">Производство / B2B</div>
+                        </div>
+                    </div>
+
+                    <div class="option" data-value="other" onclick="selectOption(this, 5)">
+                        <div class="option-icon">🔧</div>
+                        <div class="option-content">
+                            <div class="option-title">Другое</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-navigation">
+                    <button class="btn btn-back" onclick="prevStep(5)">← Назад</button>
+                    <button class="btn btn-next" id="nextBtn5" onclick="calculateResult()">Показать результат →</button>
+                </div>
+            </div>
+
+            <!-- =====================================================
+                 ИНСТРУКЦИЯ: ШАГ 6 - РЕЗУЛЬТАТ
+                 Финальный экран с рекомендацией и формой заявки.
+
+                 Логика подбора пакета находится в функции calculateResult().
+                 Можно изменить алгоритм подбора там.
+            ===================================================== -->
+            <div class="step" id="stepResult">
+                <div class="result-card">
+                    <h2>🎉 Ваше решение готово!</h2>
+                    <div class="result-package" id="resultPackage">Пакет загружается...</div>
+                    <div class="result-price" id="resultPrice">0 ₽</div>
+                    <div class="result-description" id="resultDescription"></div>
+
+                    <div class="result-includes">
+                        <h3 style="color: white; margin-bottom: var(--space-m);">Что входит:</h3>
+                        <ul id="resultIncludes"></ul>
+                    </div>
+                </div>
+
+                <!-- =====================================================
+                     ИНСТРУКЦИЯ: ФОРМА ЗАЯВКИ
+                     После заполнения данные отправляются в функцию submitLead().
+                     Там можно настроить интеграцию с Telegram/CRM/Email.
+                ===================================================== -->
+                <div class="lead-form">
+                    <h3>Оставьте контакт — мы свяжемся с вами</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: var(--space-m);">
+                        Наш менеджер подготовит детальное коммерческое предложение под ваш проект
+                    </p>
+
+                    <form onsubmit="submitLead(event)">
+                        <div class="form-group">
+                            <label class="form-label">Ваше имя</label>
+                            <input type="text" class="form-input" id="leadName" placeholder="Иван" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Телефон или Email</label>
+                            <input type="text" class="form-input" id="leadContact" placeholder="+7 (900) 123-45-67" required>
+                        </div>
+
+                        <button type="submit" class="btn-submit">📩 Отправить заявку</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================
+           ИНСТРУКЦИЯ: ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+           answers — хранит ответы клиента по каждому шагу
+           currentStep — текущий номер шага (0-6)
+        ===================================================== */
+        let answers = {
+            step1: null,
+            step2: null,
+            step3: null,
+            step4: null,
+            step5: null
+        };
+
+        let currentStep = 0;
+        const totalSteps = 6; // 0 (приветствие) + 5 вопросов + результат
+
+        /* =====================================================
+           ФУНКЦИЯ: selectOption()
+           Вызывается при клике на вариант ответа.
+
+           Параметры:
+           - element: DOM-элемент (блок .option)
+           - stepNumber: номер шага (1-5)
+        ===================================================== */
+        function selectOption(element, stepNumber) {
+            // Убираем .selected со всех вариантов в текущем шаге
+            const step = document.getElementById('step' + stepNumber);
+            const options = step.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+
+            // Добавляем .selected к выбранному варианту
+            element.classList.add('selected');
+
+            // Сохраняем ответ
+            answers['step' + stepNumber] = element.getAttribute('data-value');
+
+            // Активируем кнопку "Далее"
+            const nextBtn = document.getElementById('nextBtn' + stepNumber);
+            if (nextBtn) {
+                nextBtn.classList.add('enabled');
+            }
+        }
+
+        /* =====================================================
+           ФУНКЦИЯ: nextStep()
+           Переход к следующему шагу.
+
+           Параметры:
+           - fromStep: текущий шаг (откуда переходим)
+        ===================================================== */
+        function nextStep(fromStep) {
+            // Скрываем текущий шаг
+            document.getElementById('step' + fromStep).classList.remove('active');
+
+            // Показываем следующий шаг
+            currentStep = fromStep + 1;
+            document.getElementById('step' + currentStep).classList.add('active');
+
+            // Обновляем прогресс-бар
+            updateProgress();
+
+            // Скроллим наверх
+            window.scrollTo(0, 0);
+        }
+
+        /* =====================================================
+           ФУНКЦИЯ: prevStep()
+           Возврат к предыдущему шагу.
+
+           Параметры:
+           - fromStep: текущий шаг (откуда возвращаемся)
+        ===================================================== */
+        function prevStep(fromStep) {
+            // Скрываем текущий шаг
+            document.getElementById('step' + fromStep).classList.remove('active');
+
+            // Показываем предыдущий шаг
+            currentStep = fromStep - 1;
+            document.getElementById('step' + currentStep).classList.add('active');
+
+            // Обновляем прогресс-бар
+            updateProgress();
+
+            // Скроллим наверх
+            window.scrollTo(0, 0);
+        }
+
+        /* =====================================================
+           ФУНКЦИЯ: updateProgress()
+           Обновляет прогресс-бар (0-100%).
+        ===================================================== */
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        /* =====================================================
+           ФУНКЦИЯ: calculateResult()
+           ВАЖНО: Логика подбора пакета.
+
+           На основе ответов клиента определяет:
+           - Название пакета
+           - Стоимость
+           - Описание
+           - Список услуг
+
+           ИНСТРУКЦИЯ: КАК ИЗМЕНИТЬ ЛОГИКУ ПОДБОРА
+
+           1. Изменить условия (if-else)
+           2. Изменить пакеты (packages объект)
+           3. Добавить новые комбинации ответов
+        ===================================================== */
+        function calculateResult() {
+            // Скрываем шаг 5, показываем результат
+            document.getElementById('step5').classList.remove('active');
+            document.getElementById('stepResult').classList.add('active');
+            currentStep = 6;
+            updateProgress();
+            window.scrollTo(0, 0);
+
+            // Пакеты услуг (можно редактировать)
+            const packages = {
+                // Базовый пакет
+                basic_branding: {
+                    name: 'Базовый брендинг',
+                    price: 35000,
+                    description: 'Логотип в 3 вариантах + базовая цветовая палитра + 1 шрифт. Идеально для старта.',
+                    includes: [
+                        'Логотип в 3 вариантах',
+                        'Базовая цветовая палитра (2-3 цвета)',
+                        '1 фирменный шрифт',
+                        'Исходники (AI, EPS, PDF, PNG)',
+                        '2 раунда правок',
+                        'Срок: 7-10 дней'
+                    ]
+                },
+
+                // Стандартный пакет
+                standard_branding: {
+                    name: 'Стандартный брендинг',
+                    price: 120000,
+                    description: 'Полный фирменный стиль + дизайн носителей (визитки, бланки) + мини-гайд.',
+                    includes: [
+                        'Логотип (цветной, ч/б, инверсный)',
+                        'Полная цветовая палитра (5-7 цветов)',
+                        'Типографика (2-3 шрифта)',
+                        'Графические элементы (паттерны, иконки)',
+                        'Дизайн визиток и бланков',
+                        'Мини-гайд (10-20 стр)',
+                        'Исходники (AI, EPS, PDF, PNG)',
+                        '3 раунда правок',
+                        'Срок: 4-6 недель'
+                    ]
+                },
+
+                // Премиум пакет
+                premium_branding: {
+                    name: 'Премиум: Брендинг под ключ',
+                    price: 350000,
+                    description: 'Полный фирменный стиль + брендбук + позиционирование + tone of voice + все носители.',
+                    includes: [
+                        'Полный фирменный стиль',
+                        'Брендбук (40-60 страниц)',
+                        'Разработка позиционирования',
+                        'Tone of voice (стиль коммуникации)',
+                        'Дизайн всех носителей (визитки, бланки, презентации, упаковка)',
+                        'Анимированный логотип',
+                        'Исходники (AI, EPS, PDF, PNG, видео)',
+                        'Неограниченные правки в рамках концепции',
+                        'Срок: 8-12 недель'
+                    ]
+                },
+
+                // Ребрендинг
+                rebrand: {
+                    name: 'Ребрендинг',
+                    price: 180000,
+                    description: 'Обновление существующего логотипа + адаптация фирменного стиля + редизайн носителей.',
+                    includes: [
+                        'Аудит существующего бренда',
+                        'Обновление логотипа',
+                        'Адаптация фирменного стиля',
+                        'Редизайн всех носителей',
+                        'Гайд по переходу на новый стиль',
+                        'Исходники (AI, EPS, PDF, PNG)',
+                        '3 раунда правок',
+                        'Срок: 6-10 недель'
+                    ]
+                },
+
+                // Наружная реклама
+                outdoor_advertising: {
+                    name: 'Наружная реклама',
+                    price: 80000,
+                    description: 'Вывеска, баннеры, световые короба — всё для привлечения внимания.',
+                    includes: [
+                        'Дизайн вывески',
+                        'Производство и монтаж',
+                        'Баннеры (по необходимости)',
+                        'Согласование (если требуется)',
+                        'Гарантия на материалы',
+                        'Срок: 2-4 недели'
+                    ]
+                },
+
+                // Упаковка
+                packaging: {
+                    name: 'Упаковка для бизнеса',
+                    price: 45000,
+                    description: 'Коробки, этикетки, стикеры с вашим брендом.',
+                    includes: [
+                        'Дизайн упаковки',
+                        'Печать логотипа',
+                        'Выбор материалов (крафт, белый картон, etc.)',
+                        'Тираж от 500 шт',
+                        'Доставка',
+                        'Срок: 3-4 недели'
+                    ]
+                },
+
+                // Полиграфия
+                printing: {
+                    name: 'Полиграфия',
+                    price: 15000,
+                    description: 'Визитки, листовки, каталоги — всё для продвижения.',
+                    includes: [
+                        'Дизайн (если нужен)',
+                        'Печать (тираж на выбор)',
+                        'Выбор материалов (плотность, ламинация)',
+                        'Доставка',
+                        'Срок: 1-2 недели'
+                    ]
+                }
+            };
+
+            // ЛОГИКА ПОДБОРА ПАКЕТА
+            let selectedPackage;
+
+            // Если клиент выбрал "Открыть новый бизнес"
+            if (answers.step1 === 'new_business') {
+                if (answers.step2 === 'budget_low') {
+                    selectedPackage = packages.basic_branding;
+                } else if (answers.step2 === 'budget_medium') {
+                    selectedPackage = packages.standard_branding;
+                } else {
+                    selectedPackage = packages.premium_branding;
+                }
+            }
+
+            // Если клиент выбрал "Обновить бренд"
+            else if (answers.step1 === 'rebrand') {
+                selectedPackage = packages.rebrand;
+            }
+
+            // Если клиент выбрал "Запустить рекламу"
+            else if (answers.step1 === 'advertising') {
+                selectedPackage = packages.outdoor_advertising;
+            }
+
+            // Если клиент выбрал "Заказать упаковку"
+            else if (answers.step1 === 'packaging') {
+                selectedPackage = packages.packaging;
+            }
+
+            // Если клиент выбрал "Напечатать полиграфию"
+            else if (answers.step1 === 'printing') {
+                selectedPackage = packages.printing;
+            }
+
+            // Дефолтный пакет (если логика не сработала)
+            else {
+                selectedPackage = packages.standard_branding;
+            }
+
+            // Выводим результат
+            document.getElementById('resultPackage').textContent = selectedPackage.name;
+            document.getElementById('resultPrice').textContent = selectedPackage.price.toLocaleString() + ' ₽';
+            document.getElementById('resultDescription').textContent = selectedPackage.description;
+
+            // Список услуг
+            const includesList = document.getElementById('resultIncludes');
+            includesList.innerHTML = '';
+            selectedPackage.includes.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                includesList.appendChild(li);
+            });
+        }
+
+        /* =====================================================
+           ФУНКЦИЯ: submitLead()
+           Отправка заявки.
+
+           ИНСТРУКЦИЯ: ИНТЕГРАЦИЯ С BACKEND/TELEGRAM/CRM
+
+           Вариант 1: Telegram-бот
+           Замените alert() на:
+
+           fetch('https://api.telegram.org/bot<ВАШ_ТОКЕН>/sendMessage', {
+               method: 'POST',
+               headers: {'Content-Type': 'application/json'},
+               body: JSON.stringify({
+                   chat_id: '<ВАШ_CHAT_ID>',
+                   text: `Новая заявка!
+Имя: ${name}
+Контакт: ${contact}
+Пакет: ${package}
+Стоимость: ${price}
+
+Ответы:
+${JSON.stringify(answers, null, 2)}`
+               })
+           });
+
+           Вариант 2: Backend API
+
+           fetch('https://yoursite.ru/api/leads', {
+               method: 'POST',
+               headers: {'Content-Type': 'application/json'},
+               body: JSON.stringify({
+                   name: name,
+                   contact: contact,
+                   package: package,
+                   price: price,
+                   answers: answers
+               })
+           });
+
+           Вариант 3: Google Sheets (через Google Apps Script)
+           Создайте скрипт в Google Sheets → получите URL → отправляйте POST-запрос.
+        ===================================================== */
+        function submitLead(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('leadName').value;
+            const contact = document.getElementById('leadContact').value;
+            const package = document.getElementById('resultPackage').textContent;
+            const price = document.getElementById('resultPrice').textContent;
+
+            // ЗАГЛУШКА: Замените на реальную интеграцию
+            alert(`Спасибо, ${name}!
+
+Ваша заявка принята.
+Пакет: ${package}
+Стоимость: ${price}
+
+Мы свяжемся с вами по контакту: ${contact}`);
+
+            // Можно добавить отправку в Telegram/CRM/Email здесь
+            // Пример: sendToTelegram(name, contact, package, price, answers);
+
+            console.log('Заявка отправлена:', {
+                name,
+                contact,
+                package,
+                price,
+                answers
+            });
+        }
+
+        // Инициализация прогресс-бара
+        updateProgress();
+    </script>
+
+</body>
+</html>
